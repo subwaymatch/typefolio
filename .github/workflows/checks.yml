@@ -21,7 +21,10 @@ permissions:
 jobs:
   checks:
     name: Markup, headers, accessibility, behaviour, render
-    runs-on: ubuntu-latest
+    # Pinned: Playwright only installs browsers on the Ubuntu releases it knew
+    # about when it shipped, and ubuntu-latest moves on without warning. Raise
+    # this together with the playwright version in package.json.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:

@@ -33,10 +33,9 @@
 	any HTTPS site, two extra DNS lookups and connections on every page
 	load, and a visitor IP address handed to a third party.
 
-	One variable file covers every weight the design uses, from the 300 of
-	the display lines to the 800 of the wordmark. Everything in between is
-	600: the template never uses 700, which reads heavy in Inter at text
-	sizes. Licence in
+	One variable file covers every weight the design uses: 300, 400 and 600.
+	It has no italic, so nothing in the template asks for one; the browser
+	would fake it by slanting the upright. Licence in
 	fonts/LICENSE.txt (SIL Open Font License 1.1).
 --------------------------------------------------------------------------*/
 
@@ -154,6 +153,34 @@
 	--tracking-display: -0.022em;
 	--tracking-wordmark: -0.05em;
 
+	/* Three sizes, each with one line height. The wordmark is the only text
+	   set at any other size.
+
+	   sm        navigation, buttons, labels, captions, dates
+	   base      body text, form fields, and headings (at 600)
+	   display   introductions, post titles, quotations (at 300) */
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-display: clamp(1.375rem, 1.1875rem + 0.8vw, 1.75rem);
+
+	--leading-sm: 1.5;
+	--leading-base: 1.625;
+	--leading-display: 1.35;
+
+	/* 600 is the ceiling: Inter reads heavy above it. */
+	--weight-light: 300;
+	--weight-regular: 400;
+	--weight-strong: 600;
+
+	/* Padding that drops a small label onto the first baseline of a display
+	   line beside it. The em and lh resolve against the label it is used on;
+	   0.364 is half the difference between Inter's ascent and descent. */
+	--align-display: calc((var(--text-display) * var(--leading-display) - 1lh) / 2 + (var(--text-display) - 1em) * 0.364);
+
+	/* Buttons and form fields share a height and a corner. */
+	--control-height: 3rem;
+	--control-radius: 4px;
+
 	/* Icons
 
 	   Lucide chevrons (https://lucide.dev, ISC), inlined as masks so they
@@ -161,6 +188,10 @@
 	   cost no request. */
 	--icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 	--icon-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+
+	/* The same chevron as a plain background, for <select>, which cannot
+	   carry a mask. The grey clears 3:1 against the page in both themes. */
+	--icon-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
 	/* Motion */
 	--transition-fast: 150ms ease;
@@ -221,11 +252,10 @@ body {
 	background: var(--color-bg);
 	font-family: var(--font-sans);
 
-	/* Scales smoothly between phone and desktop instead of stepping at a
-	   single breakpoint. The floor is 14px: nothing in the template is set
-	   smaller than that. */
-	font-size: clamp(0.875rem, 0.7825rem + 0.4vw, 0.9375rem);
-	line-height: 1.85;
+	/* The same size on a phone as on a desktop. Below 16px, iOS also zooms
+	   the page whenever a form field takes focus. */
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
 	letter-spacing: var(--tracking-text);
 }
 
@@ -240,7 +270,7 @@ h2,
 h3,
 h4,
 h5,
-h6 { font-weight: 600; }
+h6 { font-weight: var(--weight-strong); }
 
 
 /* Links */
@@ -304,8 +334,9 @@ p a:visited { line-height: inherit; }
 	padding: 12px 20px;
 	color: var(--color-on-panel);
 	background: var(--color-panel);
-	font-size: 14px;
-	font-weight: 600;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: var(--weight-strong);
 	transform: translateY(-120%);
 	transition: transform var(--transition-fast);
 }
@@ -324,17 +355,21 @@ p a:visited { line-height: inherit; }
 }
 
 
-/* Formatting */
+/* Formatting
+
+   Emphasis is carried by weight. The font has no italic, so font-style is
+   pinned upright on everything a browser slants by default. */
 em,
 i,
-.italic { font-style: italic; }
-b, strong { font-weight: 600; }
-
-.underline {
-	display: inline-block;
-	padding-bottom: 4px;
-	border-bottom: 1px solid var(--color-accent);
+b,
+strong {
+	font-style: normal;
+	font-weight: var(--weight-strong);
 }
+
+cite,
+dfn,
+address { font-style: normal; }
 
 
 /* Colors */
@@ -406,39 +441,35 @@ b, strong { font-weight: 600; }
 	*/
 	.button,
 	a.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--control-height);
+		padding: 12px 24px;
 		color: var(--color-on-accent);
 		background: var(--color-accent);
-		font-size: 14px;
-		line-height: 20px;
-		font-weight: 600;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		font-weight: var(--weight-strong);
 		text-align: center;
-		padding: 13px 24px 12px 24px;
-		border: 0;
-		border-bottom: 2px solid var(--color-accent-hover);
-		transition: background var(--transition-fast); 
+		border: 1px solid transparent;
+		border-radius: var(--control-radius);
+		transition: background var(--transition-fast), color var(--transition-fast);
 		cursor: pointer;
-		display: inline-block;
-		box-sizing: border-box;
-		border-radius: 4px;
 	}
 
 		.button.small,
 		a.button.small {
-			font-size: 14px;
-			line-height: 20px;
-			padding: 9px 18px 8px 18px;
-			border-radius: 3px;
+			min-height: 2.25rem;
+			padding: 6px 16px;
 		}
 
-		/* The full-width call to action. Taller than the inline button, but
-		   sized to its label rather than to the column it happens to fill. */
+		/* The full-width call to action: the same button, as wide as its
+		   column. */
 		.button.full,
 		a.button.full {
-			display: block;
+			display: flex;
 			width: 100%;
-			border-radius: 5px;
-			padding: 17px 32px 16px 32px;
-			border-bottom: 3px solid var(--color-accent-hover);
 		}
 
 			.button:hover,
@@ -448,7 +479,10 @@ b, strong { font-weight: 600; }
 			a.button.black {
 				color: var(--color-on-panel);
 				background: var(--color-panel);
-				border-color: var(--color-text); 
+
+				/* Invisible in light mode; in dark mode it is what separates
+				   the button from the page. */
+				border-color: var(--color-panel-rule);
 			}
 
 			.button.black:hover,
@@ -459,19 +493,12 @@ b, strong { font-weight: 600; }
 
 
 	/* Forms */
-	form p,
-	label,
-	legend {
-		font-size: 15px;
-		line-height: 24px;
-	}
-
 	label {
 		display: block;
 		color: var(--color-text);
-		font-size: 14px;
-		line-height: 23px;
-		margin: 20px 0;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		margin: 24px 0 8px;
 	}
 
 	input[type=text],
@@ -483,15 +510,28 @@ b, strong { font-weight: 600; }
 	input[type=password], 
 	textarea,
 	select {
+		display: block;
 		width: 100%;
-		padding: 20px 25px;
+		min-height: var(--control-height);
+		padding: 10px 16px;
 		color: var(--color-text);
 		background: var(--color-bg);
-		margin: 0 0 15px 0;
+		margin: 0 0 16px 0;
 		border: 1px solid var(--color-rule-strong);
+		border-radius: var(--control-radius);
 		outline: none;
-		box-sizing: border-box;
+		transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 	}
+
+		/* The native arrow and its padding differ in every browser, which
+		   left a select a different height from the input under it. */
+		select {
+			appearance: none;
+			padding-right: 44px;
+			background: var(--color-bg) var(--icon-select) no-repeat right 14px center / 16px;
+			line-height: inherit;
+			cursor: pointer;
+		}
 
 		input[type=text]:focus,
 		input[type=url]:focus,
@@ -502,8 +542,8 @@ b, strong { font-weight: 600; }
 		input[type=password]:focus, 
 		textarea:focus,
 		select:focus {
-			color: var(--color-accent-text);
-			border: 1px solid var(--color-accent);
+			border-color: var(--color-accent-text);
+			box-shadow: 0 0 0 1px var(--color-accent-text);
 		}
 
 
@@ -525,37 +565,26 @@ b, strong { font-weight: 600; }
 
 
 	/* Page elements */
+	.page p { margin-top: 24px; }
+
 	.page p.title-desc {
 		color: var(--color-text-subtle);
-		font-weight: 600;
 		margin-top: 0;
 	}
 
-	.page p.page-desc {
+	/* The one display style. Everything larger than body text uses it. */
+	.page p.page-desc,
+	.box-about p.tagline,
+	.box-recent h4,
+	#about .facts .value,
+	#archive .box-content :is(h2, h3),
+	#archive .entry blockquote p {
 		color: var(--color-text);
-		font-size: 34px;
+		font-size: var(--text-display);
+		line-height: var(--leading-display);
+		font-weight: var(--weight-light);
 		letter-spacing: var(--tracking-display);
-		line-height: 60px;
-		font-weight: 300; 
-		margin-top: 30px;
-		margin-bottom: 50px;
 	}
-
-		@media screen and (max-width: 767px) { 
-			.page p.page-desc {
-				font-size: 24px;
-				line-height: 42px;
-			}
-		}
-
-		@media screen and (max-width: 479px) { 
-			.page p.page-desc {
-				font-size: 20px;
-				line-height: 36px;
-			}
-		}
-
-	.page p { margin-top: 30px; }
 
 
 	/*
@@ -586,14 +615,15 @@ b, strong { font-weight: 600; }
 
 	/* Page Navigation */
 	.nav-pages {
-		font-size: 14px;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		margin-top: 30px;
 	}
 
 		.nav-pages a.link-prev,
 		.nav-pages a.link-next {
 			color: var(--color-text-muted);
-			font-weight: 600;
+			font-weight: var(--weight-strong);
 			text-align: center;
 			padding: 25px 0;
 			display: block;
@@ -656,9 +686,9 @@ b, strong { font-weight: 600; }
 	ul#nav {
 		display: flex;
 		flex-wrap: wrap;
-		font-size: 14px;
-		line-height: 21px;
-		font-weight: 600;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		font-weight: var(--weight-strong);
 	}
 
 	/*
@@ -814,9 +844,7 @@ b, strong { font-weight: 600; }
 		border: 0;
 		border-bottom: 1px solid var(--color-rule);
 		border-radius: 0;
-		font-size: 15px;
-		line-height: 25px;
-		font-weight: 600;
+		font-weight: var(--weight-strong);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -856,11 +884,7 @@ b, strong { font-weight: 600; }
 
 	#menu-mobile-wrapper ul#menu-mobile.is-open { display: block; }
 
-		#menu-mobile-wrapper ul#menu-mobile li {
-			font-size: 14px;
-			line-height: 21px;
-			display: block;
-		}
+		#menu-mobile-wrapper ul#menu-mobile li { display: block; }
 
 			#menu-mobile-wrapper ul#menu-mobile li a {
 				color: var(--color-text-muted);
@@ -895,11 +919,11 @@ b, strong { font-weight: 600; }
 	*/
 	#header h1.site-title {
 		container-type: inline-size;
-		font-weight: 800;
+		font-weight: var(--weight-strong);
 	}
 
 		/*
-			25cqw fits a five-letter name plus the ring with a little air to
+			26cqw fits a five-letter name plus the ring with a little air to
 			spare. A longer or wider name needs a smaller value; a shorter
 			one can go larger.
 		*/
@@ -907,7 +931,7 @@ b, strong { font-weight: 600; }
 			display: inline-flex;
 			align-items: flex-start;
 			color: var(--color-text);
-			font-size: 25cqw;
+			font-size: 26cqw;
 			line-height: 0.82;
 			letter-spacing: var(--tracking-wordmark);
 			text-transform: uppercase;
@@ -926,8 +950,13 @@ b, strong { font-weight: 600; }
 
 	#header p.site-desc {
 		color: var(--color-text-subtle);
-		font-size: 14px;
-		line-height: 19px;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+	}
+
+	/* Stacked under the wordmark, the line needs room of its own. */
+	@media screen and (max-width: 767px) {
+		#header p.site-desc { margin-top: 20px; }
 	}
 
 
@@ -935,98 +964,54 @@ b, strong { font-weight: 600; }
 			3.3 Home
 	---------------------------------------------------*/
 	
-	/* Recent Posts */
-	.box-recent h3 {
-		font-size: 16px;
-		line-height: 26px;
-		padding: 30px 0 20px 0;
-	}
+	#home-intro { padding: 48px 0; }
 
-		.box-recent h3 a { color: var(--color-text-subtle); }
+	/* Recent Posts */
+	.box-recent h3 { padding-bottom: 20px; }
+
+		.box-recent h3 a { color: var(--color-text); }
+		.box-recent h3 a:hover { color: var(--color-accent-text); }
 
 	.box-recent a.permalink {
 		display: block;
 		border-top: 1px solid var(--color-rule);
 	}
 
-		.box-recent a.permalink h4 {
-			color: var(--color-text-muted); 
-			font-size: 22px;
-			line-height: 36px;
-			font-weight: normal;
-			margin-bottom: 5px;
+		.box-recent .item { padding: 24px 0; }
+
+		.box-recent a.permalink h4 { margin-bottom: 6px; }
+
+		.box-recent a.permalink p.meta {
+			color: var(--color-accent-text);
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
 		}
-
-			.box-recent a.permalink:hover h4 {
-				color: var(--color-accent-text); 
-			}
-
-		.box-recent a.permalink p.meta { color: var(--color-accent-text); }
 
 			.box-recent a.permalink p.meta span { color: var(--color-text-subtle); }
 
-	.box-recent a.permalink:hover {
-		color: var(--color-accent-text);
-		border-top: 1px solid var(--color-accent);
-	}
+		.box-recent a.permalink:hover { border-top-color: var(--color-accent); }
 
-		.box-recent a.permalink:hover p.meta span { color: var(--color-accent-text); }
-	
-	.box-recent .item { padding: 20px 0; }
-	
-	@media screen and (max-width: 767px) { 
-		.box-recent a.permalink h4 {
-			font-size: 16px;
-			line-height: 26px;
-		}
-	}
-	
+			.box-recent a.permalink:hover h4,
+			.box-recent a.permalink:hover p.meta span { color: var(--color-accent-text); }
 
 
 	/* About box */
-	.box-about { 
-		margin-top: 30px; 
-	}
+	.box-about h3 { margin-bottom: 32px; }
 
-		.box-about h3 { margin-bottom: 50px; }
+	.box-about p.tagline { margin: 32px 0; }
 
-		.box-about p.tagline {
-			font-size: 24px;
-			letter-spacing: var(--tracking-display);
-			line-height: 44px;
-			font-weight: 300; 
-			margin-top: 30px;
-			margin-bottom: 30px;
-		}
-
-	@media screen and (max-width: 767px) { 
-		.box-about p.tagline {
-			font-size: 20px;
-			line-height: 36px;
-		}
+	@media screen and (max-width: 959px) {
+		.box-about { margin-top: 48px; }
 	}
 
 
 	/* What we do (home page with slider) */
-	.box-services { padding: 30px 0 20px 0; }
+	.box-services { padding: 18px 0 32px 0; }
 
-		.box-services h3 {
-			font-size: 16px;
-			line-height: 26px;
-			display: inline-block;
-			padding-bottom: 5px;
-			border-bottom: 1px solid var(--color-text);
-		}
-
-		.box-services p {
-			font-size: 15px;
-			line-height: 26px;
-			margin-top: 15px;
-		}
+		.box-services p { margin-top: 8px; }
 
 	@media screen and (max-width: 767px) {
-		.box-services { padding-bottom: 0; }
-		.box-services h3 { margin-top: 10px; }
+		.box-services { padding: 0 0 32px 0; }
 	}
 
 
@@ -1034,58 +1019,52 @@ b, strong { font-weight: 600; }
 			3.4 About
 	---------------------------------------------------*/
 
-	#about h2 { padding-top: 30px; }
+	#about .border-top { padding-top: 48px; }
 
-	/* Three studio facts under the introduction. */
+	#about p.page-desc { margin: 0 0 48px 0; }
+
+	/* The section label sits on the first baseline of the line beside it. */
+	@media screen and (min-width: 960px) {
+		#about h2 { padding-top: var(--align-display); }
+		#about .cta h2 { padding-top: 0; }
+	}
+
+	@media screen and (max-width: 959px) {
+		#about h2 { margin-bottom: 16px; }
+	}
+
+	/* Three studio facts under the introduction, three across at any width. */
 	#about .facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 20px 40px;
-		margin-bottom: 30px;
-		padding-top: 30px;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0 calc(var(--grid-gutter) * 2);
+		margin-bottom: 48px;
+		padding-top: 24px;
 		border-top: 1px solid var(--color-rule);
 	}
 
-		#about .facts li { flex: 1 1 140px; }
-
-		#about .facts .value {
-			display: block;
-			font-size: 34px;
-			line-height: 44px;
-			font-weight: 300;
-			letter-spacing: var(--tracking-display);
+		@media screen and (max-width: 767px) {
+			#about .facts { column-gap: 16px; }
 		}
+
+		#about .facts .value,
+		#about .facts .label { display: block; }
 
 		#about .facts .label {
-			display: block;
 			color: var(--color-text-subtle);
-			font-size: 14px;
-			line-height: 22px;
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
+			margin-top: 4px;
 		}
 
-	#about .services .item { padding: 30px 0; }
+	#about .services { padding-bottom: 16px; }
 
-	#about .services h3 {
-		font-size: 16px;
-		line-height: 26px;
-		display: inline-block;
-		padding-bottom: 5px;
-		border-bottom: 1px solid var(--color-text);
-	}
+		#about .services .item { padding: 32px 0; }
 
-	#about .services p {
-		font-size: 15px;
-		line-height: 28px;
-		margin-top: 20px;
-	}
+		#about .services p { margin-top: 8px; }
 
 	@media screen and (max-width: 767px) {
-		#about .services h3 { margin-top: 40px; }
-
-		#about .services p {
-			font-size: 14px;
-			line-height: 24px;
-		}
+		#about .services h3 { margin-top: 24px; }
 	}
 
 	/*
@@ -1096,9 +1075,9 @@ b, strong { font-weight: 600; }
 		face. Each one sits on a light disc instead, which stays light in
 		both themes.
 	*/
-	#about .people { padding-bottom: 20px; }
+	#about .people { padding-bottom: 24px; }
 
-	#about .person { padding: 30px 0 10px 0; }
+	#about .person { padding-bottom: 24px; }
 
 		#about .person .portrait {
 			overflow: hidden;
@@ -1113,27 +1092,19 @@ b, strong { font-weight: 600; }
 				object-fit: cover;
 			}
 
-		#about .person h3 {
-			font-size: 15px;
-			line-height: 24px;
-			margin-top: 20px;
-		}
+		#about .person h3 { margin-top: 20px; }
 
 		#about .person .role {
 			display: block;
 			color: var(--color-text-subtle);
-			font-size: 14px;
-			line-height: 22px;
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
 		}
 
 	/* Closing call to action */
-	#about .cta { padding: 30px 0 20px 0; }
+	#about .cta { padding-bottom: 32px; }
 
-		#about .cta p {
-			margin: 0 0 30px 0;
-			font-size: 16px;
-			line-height: 30px;
-		}
+		#about .cta p { margin: 0 0 32px 0; }
 
 
 	/*---------------------------------------------------
@@ -1297,50 +1268,31 @@ b, strong { font-weight: 600; }
 	
 
 	/* Shop */
-	#shop h2 {
-		font-size: 16px; 
-		line-height: 26px; 
-		margin-bottom: 30px;
-	}
+	#shop h2 { margin-bottom: 24px; }
 
-		#shop .shop-info p {
-			color: var(--color-text); 
-			font-size: 14px; 
-			line-height: 26px; 
-			margin-top: 20px; 
-		}
+		#shop .shop-info p { margin-top: 24px; }
 
-	
-	@media screen and (min-width: 960px) {
-		#shop .shop-info h2 {
-			margin-bottom: 40px; 
-		}
-
-		#shop .shop-info p {
-			margin-top: 40px; 
-		}
+	/* Below the products rather than beside them. */
+	@media screen and (max-width: 959px) {
+		#shop .shop-info { margin-top: 40px; }
+		#shop .shop-info img { max-width: 260px; }
 	}
 
 
 	#shop .cart-item {
-		font-size: 14px;
-		line-height: 22px;
-		margin-bottom: 40px; 
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		margin-bottom: 48px;
 	}
 
-	#shop .cart-item .item-info {
-		margin-top: 15px; 
-	}
+	#shop .cart-item .item-info { margin-top: 16px; }
 
 		#shop .cart-item .item-name {
-			width: 55%;
+			width: 70%;
 			float: left; 
 		}
 
-			#shop .cart-item .item-name h3 {
-				color: var(--color-text-subtle);
-				font-weight: 600;
-			}
+			#shop .cart-item .item-name h3 { color: var(--color-text); }
 
 			#shop .cart-item .item-name span.category {
 				color: var(--color-text-subtle);
@@ -1351,7 +1303,7 @@ b, strong { font-weight: 600; }
 			width: 30%;
 			float: right;
 			text-align: right;
-			border-left: 1px solid var(--color-rule);
+			font-variant-numeric: tabular-nums;
 		}
 
 			#shop .cart-item .item-price span.markdown {
@@ -1365,47 +1317,25 @@ b, strong { font-weight: 600; }
 				display: block;
 			}
 
-		#shop .cart-item a:hover .item-name h3 { 
-			color: var(--color-text); 
-		}
-
-		#shop .cart-item a:hover .item-name span.category { 
-			color: var(--color-text-subtle); 
-		}
-
-		#shop .cart-item a:hover .item-price { 
-			border-color: var(--color-text-subtle);
-		}
+		#shop .cart-item a:hover .item-name h3 { color: var(--color-accent-text); }
 
 
 	@media screen and (max-width: 767px) {
+		#shop .cart-item { margin-bottom: 40px; }
 
-		#shop .cart-item {
-			font-size: 14px;
-			line-height: 21px;
-		}
+			#shop .cart-item .item-info { margin-top: 12px; }
 
-			#shop .cart-item .item-info {
-				margin-top: 10px; 
-			}
-
-				#shop .cart-item .item-name {
-					width: 100%;
-					float: none;
-				}
-
+				#shop .cart-item .item-name,
 				#shop .cart-item .item-price {
 					width: 100%;
 					float: none;
 					text-align: left;
-					border-left: none;
 				}
+
+				#shop .cart-item .item-price { margin-top: 4px; }
 	}
 
-	form#item-selection {
-		margin-top: 30px;
-		margin-bottom: 10px; 
-	}
+	form#item-selection { margin: 24px 0; }
 
 	h2.item-name {
 		position: relative; 
@@ -1420,13 +1350,15 @@ b, strong { font-weight: 600; }
 		padding-bottom: 20px; 
 	}
 
-	#shop .sidecart span.simpleCart_quantity {
-		font-weight: 600; 
+	/* Stacked, the cart's top rule would otherwise touch the button above. */
+	@media screen and (max-width: 767px) {
+		#shop .sidecart { margin-top: 48px; }
 	}
 
-	#shop .sidecart h2 a:hover {
-		color: var(--color-accent-text); 
-	}
+	#shop .sidecart span.simpleCart_quantity { font-weight: var(--weight-strong); }
+
+	#shop .sidecart h2 a { color: var(--color-text); }
+	#shop .sidecart h2 a:hover { color: var(--color-accent-text); }
 	
 	#shop .sidecart h4 {
 		color: var(--color-text-subtle); 
@@ -1439,7 +1371,9 @@ b, strong { font-weight: 600; }
 
 		#shop .sidecart p.desc {
 			color: var(--color-text-subtle); 
-			margin-top: 20px; 
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
+			margin-top: 16px; 
 		}
 
 	section#cart h3 { padding: 30px 0; }
@@ -1451,11 +1385,10 @@ b, strong { font-weight: 600; }
 	#shop p.vertical-divider,
 	#cart p.vertical-divider {
 		color: var(--color-text-subtle);
-		font-size: 16px;
-		font-style: italic;
-		font-weight: 600;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		text-align: center;
-		padding: 15px 0;
+		padding: 10px 0;
 	}
 
 
@@ -1468,9 +1401,7 @@ b, strong { font-weight: 600; }
 		this block and the #checkout block below if you do not need them.
 	*/
 
-	.cart-header {
-		font-weight: 600; 
-	}
+	.cart-header { font-weight: var(--weight-strong); }
 
 		.cart-header > div {
 			padding: 20px 0; 
@@ -1553,59 +1484,14 @@ b, strong { font-weight: 600; }
 	}
 
 
-	#checkout label {
-		display: block;
-		color: var(--color-text);
-		font-size: 14px;
-		line-height: 23px;
-		margin: 10px 0 6px 0;
-	}
-
-	#checkout input[type=text],
-	#checkout input[type=url],
-	#checkout input[type=tel],
-	#checkout input[type=number],
-	#checkout input[type=color],
-	#checkout input[type=email], 
-	#checkout input[type=password], 
+	/* Fields come from the shared form styles; checkout only sinks them. */
+	#checkout input:not([type=submit]),
 	#checkout textarea,
-	#checkout select {
-		width: 100%;
-		color: var(--color-text);
-		background: var(--color-bg-sunken); 
-		padding: 20px 25px;
-		margin: 0 0 12px 0;
-		border: 1px solid var(--color-rule-strong);
-		outline: none;
-		box-sizing: border-box;
-	}
+	#checkout select { background-color: var(--color-bg-sunken); }
 
-		#checkout input[type=text]:focus,
-		#checkout input[type=url]:focus,
-		#checkout input[type=tel]:focus,
-		#checkout input[type=number]:focus,
-		#checkout input[type=color]:focus,
-		#checkout input[type=email]:focus, 
-		#checkout input[type=password]:focus, 
+		#checkout input:not([type=submit]):focus,
 		#checkout textarea:focus,
-		#checkout select:focus {
-			color: var(--color-accent-text);
-			background: var(--color-bg); 
-			border: 1px solid var(--color-accent);
-		}
-
-
-	/* Placeholder */
-	#checkout ::placeholder {
-		color: var(--color-text-subtle);
-		opacity: 1;
-	}
-
-
-	/* Input - submit */
-	#checkout input[type=submit] {
-		border: none; 
-	}
+		#checkout select:focus { background-color: var(--color-bg); }
 
 
 	/*---------------------------------------------------
@@ -1613,118 +1499,107 @@ b, strong { font-weight: 600; }
 	---------------------------------------------------*/
 	
 	#archive .entry { margin-bottom: 80px; }
-	#archive .entry .box-content { padding-top: 30px; }
-	
+
+	/* A column of about 75 characters, on the archive and the post alike. */
+	#archive .entry .box-content {
+		max-width: 40rem;
+		padding-top: 32px;
+	}
 
 
 	/* Meta */
 	#archive .box-meta {
-		padding-top: 30px; 
+		padding-top: 32px;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 	}
 
-		#archive .box-meta span.category,
-		#archive .box-meta span.date {
-			color: var(--color-text-subtle);
-			font-size: 14px;
-			line-height: 22px;
-		}
-		
-		#archive .box-meta span.category {
-			color: var(--color-text-muted);
-			font-weight: 600;
+		#archive .box-meta span.date { color: var(--color-text-subtle); }
+
+		#archive .box-meta span.category a {
+			color: var(--color-text);
+			font-weight: var(--weight-strong);
 		}
 
-	
+		#archive .box-meta span.category a:hover { color: var(--color-accent-text); }
+
+	/* Beside the title, the category shares its first baseline. */
+	@media screen and (min-width: 960px) {
+		#archive .box-meta { padding-top: calc(32px + var(--align-display)); }
+	}
+
+	@media screen and (max-width: 959px) {
+		#archive .entry { margin-bottom: 64px; }
+		#archive .box-meta { padding-top: 20px; }
+		#archive .entry .box-content { padding-top: 16px; }
+	}
+
+
+	/* Text */
+	#archive .entry p {
+		color: var(--color-text);
+		margin-top: 24px;
+	}
+
+		#archive .box-content :is(h2, h3) + p { margin-top: 20px; }
+
+		#archive .entry a:hover h3 { color: var(--color-accent-text); }
+
 
 	/* Tags */
 	#archive .entry .box-tags {
-		margin-top: 30px; 
+		display: flex;
+		gap: 16px;
+		margin-top: 24px;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 	}
 
-	#archive .entry h3 {
-		font-size: 26px;
-		letter-spacing: var(--tracking-display);
-		line-height: 40px;
-		font-weight: 300; 
-		margin-bottom: 28px;
-	}
-
-	#archive .entry p {
-		color: var(--color-text);
-		margin-top: 40px;
-		font-size: 16px;
-		line-height: 32px;
-	}
-
-		#archive .entry a:hover h3 { 
-			color: var(--color-accent-text); 
+		#archive .entry .box-tags h3 {
+			color: var(--color-text-subtle);
+			font-weight: var(--weight-regular);
 		}
 
-		#archive .entry a:hover p { 
-			color: var(--color-text); 
+		#archive .entry p.tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px 16px;
+			margin-top: 0;
 		}
 
-
-	#archive .entry p.tags {
-		font-size: 14px; 
-		line-height: 22px; 
-		margin-top: 0; 
-	}
-
-		#archive .entry p.tags a {
-			color: var(--color-text); 
-			display: inline-block; 
-			padding-bottom: 3px; 
-			border-bottom: 1px solid var(--color-text); 
-			margin-right: 5px; 
-		}
-
-			#archive .entry p.tags a:hover {
-				color: var(--color-accent-text); 
-				border-bottom: 1px solid var(--color-accent); 
+			#archive .entry p.tags a {
+				color: var(--color-text);
+				text-decoration: underline;
+				text-decoration-color: var(--color-rule-strong);
+				text-underline-offset: 4px;
 			}
 
-	@media screen and (max-width: 959px) { 
-		#archive .entry p {
-			font-size: 14px;
-			line-height: 25px;
-		}
-
-		#archive .entry .box-content { border-top: none; }
-	}
+			#archive .entry p.tags a:hover {
+				color: var(--color-accent-text);
+				text-decoration-color: currentColor;
+			}
 
 
-	/* BLockquote */
+	/* Blockquote */
 	#archive .entry blockquote {
-		margin-bottom: 15px; 
+		margin: 40px 0;
+		padding-left: 24px;
+		border-left: 2px solid var(--color-accent);
 	}
 
 		#archive .entry blockquote p {
-			font-size: 36px;
-			letter-spacing: var(--tracking-display);
-			line-height: 60px;
-			font-style: italic; 
-			font-weight: 300;
-			margin-bottom: 10px;
+			margin-top: 0;
+			text-wrap: balance;
 		}
 
-		#archive .entry blockquote footer { 
-			color: var(--color-accent-text);  
-			font-size: 14px; 
-			line-height: 22px; 
-			font-style: italic; 
-			display: inline-block; 
-			margin-top: 10px; 
-			padding-top: 4px; 
-			border-top: 1px solid var(--color-accent); 
+		#archive .entry blockquote footer {
+			color: var(--color-text-subtle);
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
+			margin-top: 12px;
 		}
 
-	@media screen and (max-width: 959px) { 
-		#archive .entry blockquote p {
-			font-size: 22px;
-			line-height: 40px;
-		}
-	}
+		#archive .entry blockquote + p { margin-top: 0; }
 
 
 	/*---------------------------------------------------
@@ -1733,67 +1608,47 @@ b, strong { font-weight: 600; }
 
 	
 
-		section#contact p.title-desc { margin-bottom: 40px; }
+		section#contact p.title-desc { margin-bottom: 32px; }
 
-		section#contact form { margin-bottom: 40px; }
+		section#contact form { margin-bottom: 48px; }
+
+		section#contact #contact-warning,
+		section#contact #contact-success {
+			padding: 16px;
+			margin-bottom: 24px;
+			border-radius: var(--control-radius);
+		}
 
 		section#contact #contact-warning {
 			color: var(--color-text-invert);
 			background: var(--color-danger);
-			padding: 20px 25px;
-			margin-bottom: 30px;
 		}
 
 		section#contact #contact-success {
 			color: var(--color-accent-invert);
 			background: var(--color-panel);
-			padding: 20px 25px;
-			margin-bottom: 30px;
 		}
 
 		section#contact .box-contact {
-			font-size: 14px;
-			line-height: 28px;
-			background-size: cover;
+			margin-bottom: 32px;
 
-			/* An email or URL has nowhere to break inside a half-width phone
-			   column, so let it wrap anywhere rather than push the page out. */
+			/* A long email or URL has nowhere to break in a narrow column, so
+			   let it wrap anywhere rather than push the page out. */
 			overflow-wrap: anywhere;
 		}
 
-			section#contact .box-contact h3 {
-				color: var(--color-accent-text);
-				font-size: 14px;
-				line-height: 24px;
-				font-weight: normal;
-				margin-bottom: 15px;
-			}
+			section#contact .box-contact h3 { margin-bottom: 4px; }
 
 			section#contact .box-contact p { margin-top: 0; }
-
-		
-		@media screen and (max-width: 767px) { 
-			section#contact .box-contact {
-				font-size: 14px; 
-				line-height: 24px; 
-				margin-bottom: 30px; 
-			}
-		}
-
-		@media screen and (max-width: 479px) { 
-			section#contact .box-contact {
-				font-size: 14px; 
-				line-height: 22px; 
-			}
-		}
-		
 
 
 		/* Map */
 		section#contact #map {
+			/* Explicit, or the height cap narrows the box to keep the ratio. */
+			width: 100%;
 			aspect-ratio: 4 / 3;
 			max-height: 500px;
-			margin-bottom: 15px;
+			margin-bottom: 12px;
 			background: var(--color-bg-sunken);
 		}
 
@@ -1803,13 +1658,15 @@ b, strong { font-weight: 600; }
 			}
 
 		section#contact p.map-link {
-			margin: 0 0 30px 0;
-			font-size: 14px;
+			margin: 0 0 32px 0;
+			font-size: var(--text-sm);
+			line-height: var(--leading-sm);
 		}
 
 			section#contact p.map-link a {
 				color: var(--color-accent-text);
-				border-bottom: 1px solid currentColor;
+				text-decoration: underline;
+				text-underline-offset: 4px;
 			}
 
 		/* Honeypot: off-screen rather than display:none, which some bots skip. */
@@ -1821,8 +1678,6 @@ b, strong { font-weight: 600; }
 			overflow: hidden;
 		}
 
-		/* Spacing between fields now comes from CSS, not <br> tags. */
-		#contactForm label { margin: 24px 0 8px; }
 		#contactForm label:first-of-type { margin-top: 0; }
 		#contactForm button[type=submit] { margin-top: 24px; }
 
@@ -1837,8 +1692,8 @@ b, strong { font-weight: 600; }
 	---------------------------------------------------*/
 
 	#footer {
-		font-size: 14px;
-		line-height: 24px;
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
 		padding: 30px 0;
 	}
 
