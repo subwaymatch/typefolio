@@ -29,7 +29,10 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright only installs browsers on the Ubuntu releases it knew
+    # about when it shipped, and ubuntu-latest moves on without warning. Raise
+    # this together with the playwright version in package.json.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
