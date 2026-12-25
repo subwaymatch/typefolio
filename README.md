@@ -162,10 +162,23 @@ files is served to a visitor.
 
 ### Colours and type
 
-Everything is a custom property at the top of `css/style.css`. The whole
-template is set in one weight range: 300 for display lines, 400 for text and
-600 for anything emphasised. Nothing uses 700, which reads heavy in Inter at
-text sizes; the only heavier weight is the 800 wordmark.
+Everything is a custom property at the top of `css/style.css`. Text comes in
+three sizes, each with one line height, and three weights:
+
+| Token | Size | Line height | Used for |
+| --- | --- | --- | --- |
+| `--text-sm` | 14px | 1.5 | Navigation, buttons, labels, captions, dates |
+| `--text-base` | 16px | 1.625 | Body text and form fields; headings at 600 |
+| `--text-display` | 22px to 28px, fluid | 1.35 | Introductions, post titles, quotations, at 300 |
+
+Weights are 300 for display lines, 400 for text and 600 for headings and
+emphasis. Nothing goes above 600, which is where Inter starts to read heavy,
+and nothing is italic: the font file has no italic, so a browser would fake one
+by slanting the upright. `<em>` is set at 600 instead. The wordmark is the only
+text set at a size of its own.
+
+The works grids and project pages (`#works` in `style.css`) still set their own
+caption sizes.
 
 ```css
 :root {
@@ -174,6 +187,8 @@ text sizes; the only heavier weight is the 800 wordmark.
   --color-text: #111;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --tracking-text: -0.011em;
+  --text-base: 1rem;
+  --leading-base: 1.625;
 }
 ```
 
@@ -198,7 +213,7 @@ The header logo is text, not an image:
 Put your own name in, and drop the `<span>` if you do not want the ring. It is
 set in the page typeface at `--tracking-wordmark` and sized in `cqw` against
 the column it sits in, so it fills the header at every width without a
-breakpoint. The size (`font-size: 25cqw` on `#header h1.site-title a`) is
+breakpoint. The size (`font-size: 26cqw` on `#header h1.site-title a`) is
 tuned for a five-letter name; a longer name needs a smaller value.
 
 ### The grid
